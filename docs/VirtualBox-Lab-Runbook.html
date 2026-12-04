@@ -1,0 +1,378 @@
+<title>VirtualBox Lab Runbook</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #eef1f4; --surface: #ffffff; --surface-2: #f6f8fa; --surface-3: #eceff3;
+    --ink: #10161d; --ink-2: #3d4a58; --ink-3: #6b7887; --border: #d9dee4; --border-strong: #c2cad3;
+    --accent: #0c7b83; --accent-ink: #075056; --accent-soft: #d7edee;
+    --crit: #cf2f47; --high: #d9690c; --low: #2b9364; --info: #2f6fd0;
+    --crit-soft: #f8dbe0; --high-soft: #f9e4d1; --low-soft: #d5eee2; --info-soft: #d9e6f8;
+    --shadow-sm: 0 1px 2px rgba(16,22,29,.06);
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: "Chakra Petch", "IBM Plex Sans", system-ui, sans-serif;
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --bg: #0b0f14; --surface: #131a22; --surface-2: #171f28; --surface-3: #1e2833;
+      --ink: #e8eef4; --ink-2: #aebdcc; --ink-3: #798898; --border: #263340; --border-strong: #33424f;
+      --accent: #3bb8c1; --accent-ink: #7fd6db; --accent-soft: #103138;
+      --crit: #f26a7e; --high: #f0994e; --low: #55c48d; --info: #6aa5f0;
+      --crit-soft: #33161d; --high-soft: #33230f; --low-soft: #10281d; --info-soft: #14233a;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b0f14; --surface: #131a22; --surface-2: #171f28; --surface-3: #1e2833;
+    --ink: #e8eef4; --ink-2: #aebdcc; --ink-3: #798898; --border: #263340; --border-strong: #33424f;
+    --accent: #3bb8c1; --accent-ink: #7fd6db; --accent-soft: #103138;
+    --crit: #f26a7e; --high: #f0994e; --low: #55c48d; --info: #6aa5f0;
+    --crit-soft: #33161d; --high-soft: #33230f; --low-soft: #10281d; --info-soft: #14233a;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; margin: 0; }
+  .wrap { max-width: 900px; margin: 0 auto; padding-inline: 20px; }
+
+  .topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  .topbar-inner { display: flex; align-items: center; gap: 14px; height: 52px; }
+  .brand { font-family: var(--display); font-weight: 700; letter-spacing: .04em; font-size: 14px; display: flex; align-items: center; gap: 9px; }
+  .brand .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--low); box-shadow: 0 0 0 3px var(--low-soft); flex: none; }
+  .prog-wrap { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .prog-track { width: 120px; height: 8px; background: var(--surface-3); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+  #progFill { height: 100%; width: 0%; background: var(--accent); transition: width .3s ease; }
+  #progTxt { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); min-width: 62px; text-align: right; }
+  @media (max-width: 520px) { .prog-track { width: 70px; } }
+
+  .hero { padding-block: 44px 34px; border-bottom: 1px solid var(--border); }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-ink); display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--accent); }
+  h1.title { font-family: var(--display); font-weight: 700; font-size: clamp(1.9rem, 5.5vw, 3rem); line-height: 1.06; letter-spacing: -0.01em; margin: 0 0 16px; text-wrap: balance; }
+  h1.title .hl { color: var(--accent); }
+  .lede { font-size: clamp(1rem, 2.2vw, 1.15rem); color: var(--ink-2); max-width: 62ch; margin: 0 0 24px; }
+  .metastrip { display: flex; flex-wrap: wrap; gap: 10px; }
+  .metastrip .chip { font-family: var(--mono); font-size: 11.5px; background: var(--surface); border: 1px solid var(--border); color: var(--ink-2); padding: 6px 11px; border-radius: 999px; }
+  .chip b { color: var(--ink); font-weight: 600; }
+
+  section { padding-block: 20px; }
+  .intro { padding-block: 30px 6px; }
+  p { margin: 0 0 14px; max-width: 68ch; color: var(--ink-2); }
+  strong { color: var(--ink); font-weight: 600; }
+  .kw { font-family: var(--mono); font-size: .86em; background: var(--surface-3); padding: 1px 6px; border-radius: 5px; color: var(--ink); border: 1px solid var(--border); }
+
+  .note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 13px 15px; border-radius: 0 10px 10px 0; margin: 18px 0; font-size: 14px; }
+  .note.warn { border-color: var(--crit); background: var(--crit-soft); }
+  .note.warn .note-label { color: var(--crit); }
+  .note.info2 { border-color: var(--info); background: var(--info-soft); }
+  .note.info2 .note-label { color: var(--info); }
+  .note-label { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; display: block; margin-bottom: 4px; color: var(--accent-ink); }
+  .note p { margin: 0; max-width: none; }
+
+  .phase { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 4px 22px 22px; margin: 18px 0; box-shadow: var(--shadow-sm); scroll-margin-top: 66px; }
+  .phase-head { display: flex; align-items: center; gap: 14px; padding: 20px 0 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+  .phase-num { font-family: var(--display); font-weight: 700; font-size: 15px; color: var(--accent); background: var(--accent-soft); width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none; }
+  .phase-head h2 { font-family: var(--display); font-weight: 700; font-size: clamp(1.2rem, 3vw, 1.5rem); margin: 0; line-height: 1.15; letter-spacing: -0.005em; }
+  .phase-head .est { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--ink-3); white-space: nowrap; background: var(--surface-3); border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; }
+  @media (max-width: 560px) { .phase { padding-inline: 15px; } .phase-head { flex-wrap: wrap; } .phase-head .est { margin-left: 54px; } }
+
+  .why { font-size: 13.5px; color: var(--ink-3); margin: -6px 0 16px; font-style: italic; }
+
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+  .step { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; padding: 10px; border-radius: 10px; }
+  .step:hover { background: var(--surface-2); }
+  .step input { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin: 2px 0 0; border: 2px solid var(--border-strong); border-radius: 6px; cursor: pointer; flex: none; position: relative; background: var(--surface); transition: all .15s; }
+  .step input:checked { background: var(--accent); border-color: var(--accent); }
+  .step input:checked::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; }
+  .step input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .step-body { min-width: 0; }
+  .step-t { font-size: 14.5px; color: var(--ink); font-weight: 500; }
+  .step input:checked ~ .step-body .step-t { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--ink-3); }
+  .step-d { font-size: 13px; color: var(--ink-2); margin-top: 3px; }
+  .step-d code { font-family: var(--mono); font-size: 12px; background: var(--surface-3); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; color: var(--accent-ink); }
+
+  .code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; margin: 10px 0 2px; overflow: hidden; }
+  .code-top { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--border); background: var(--surface-3); font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+  .code-top .lang { margin-left: auto; letter-spacing: .08em; text-transform: uppercase; font-size: 9.5px; }
+  .code pre { margin: 0; padding: 13px; overflow-x: auto; font-family: var(--mono); font-size: 12.4px; line-height: 1.6; }
+  .code code { color: var(--ink); }
+  .c-com { color: var(--ink-3); font-style: italic; }
+  .c-str { color: var(--low); }
+  .c-fl { color: var(--info); }
+
+  .verify { margin-top: 8px; font-size: 13px; background: var(--low-soft); border: 1px solid color-mix(in srgb, var(--low) 30%, transparent); border-radius: 8px; padding: 9px 12px; color: var(--ink-2); }
+  .verify b { color: var(--low); font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; display: block; margin-bottom: 2px; }
+
+  .tablewrap { overflow-x: auto; margin: 12px 0 2px; border: 1px solid var(--border); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 460px; background: var(--surface); }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); background: var(--surface-3); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td code, td .mono { font-family: var(--mono); font-size: 12px; color: var(--accent-ink); }
+  td strong { color: var(--ink); }
+
+  .diagram { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 12px 0 2px; overflow-x: auto; }
+  .diagram pre { margin: 0; font-family: var(--mono); font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+  .diagram .hl { color: var(--accent-ink); font-weight: 600; }
+
+  .folder { font-family: var(--mono); font-size: 12.5px; line-height: 1.8; }
+  .folder .fdir { color: var(--accent-ink); font-weight: 600; }
+  .folder .fnote { color: var(--ink-3); }
+
+  .final { background: linear-gradient(135deg, var(--accent-soft), var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+  footer { padding-block: 30px 60px; color: var(--ink-3); font-size: 13px; }
+  footer .fnote { font-family: var(--mono); font-size: 12px; }
+  hr.soft { border: 0; border-top: 1px solid var(--border); margin: 24px 0; }
+  .btn-reset { font-family: var(--mono); font-size: 11px; background: var(--surface); border: 1px solid var(--border); color: var(--ink-3); padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+  .btn-reset:hover { color: var(--crit); border-color: var(--crit); }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; transition: none; } }
+</style>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <span class="brand"><span class="dot"></span>VIRTUALBOX LAB RUNBOOK</span>
+    <div class="prog-wrap">
+      <div class="prog-track"><div id="progFill"></div></div>
+      <span id="progTxt">0 / 0</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Phase 0 · Local Lab · Before Week 9</span>
+    <h1 class="title">Build the SOC lab<br><span class="hl">in a local VM</span></h1>
+    <p class="lede">The complete groundwork for running your Wazuh SIEM inside a free VirtualBox virtual machine, with your Windows PC as the monitored endpoint. No cloud account, no card, no capacity limits. Work top to bottom; tick each step and your progress saves in this browser.</p>
+    <div class="metastrip">
+      <span class="chip"><b>SIEM:</b> Wazuh in an Ubuntu VM</span>
+      <span class="chip"><b>Endpoint:</b> your Windows 11 PC</span>
+      <span class="chip"><b>Host RAM:</b> 12 GB</span>
+      <span class="chip"><b>Cost:</b> free</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="intro">
+    <p>This is the <strong>local path</strong>: a single Ubuntu virtual machine (running Wazuh) lives inside VirtualBox on your laptop, and your Windows host sends it logs by running the lightweight <strong>Wazuh agent + Sysmon</strong>. It matches your project doc exactly — "deploy the SIEM stack in an <strong>isolated VM</strong>." Set aside an uninterrupted afternoon; most of the time is downloads and the Ubuntu install.</p>
+    <div class="diagram" role="img" aria-label="Diagram: an Ubuntu VM running Wazuh inside VirtualBox on the Windows host, connected to the host over a private host-only network, with the Windows host also reaching the internet through NAT.">
+<pre>          <span class="hl">Your Windows 11 laptop (12 GB RAM)</span>
+  ┌───────────────────────────────────────────────┐
+  │  VirtualBox                                      │
+  │   ┌─────────────────────────────────────────┐  │
+  │   │ <span class="hl">Ubuntu Server VM</span>  (~6-7 GB RAM)         │  │
+  │   │  Wazuh manager + indexer + dashboard     │  │
+  │   │  NIC1: NAT (internet)  NIC2: Host-Only   │  │
+  │   └─────────────────────────────────────────┘  │
+  │            ▲  host-only net 192.168.56.x         │
+  │            │  (logs + dashboard)                 │
+  │  <span class="hl">Windows host</span> = the monitored endpoint         │
+  │   Wazuh agent + Sysmon + (later) Atomic Red Team │
+  └───────────────────────────────────────────────┘</pre>
+    </div>
+  </section>
+
+  <!-- PHASE 1 -->
+  <section class="phase" id="p1">
+    <div class="phase-head"><span class="phase-num">01</span><h2>Pre-flight checks &amp; downloads</h2><span class="est">~30 min + downloads</span></div>
+    <p class="why">Confirm the laptop can virtualize, then gather every installer before you start.</p>
+    <ul class="steps">
+      <li class="step"><input type="checkbox" data-k="v1a"><div class="step-body"><div class="step-t">Confirm virtualization is enabled</div><div class="step-d">Task Manager → Performance → CPU → <code>Virtualization: Enabled</code>. If disabled, enable <strong>Intel VT-x / AMD-V (SVM)</strong> in BIOS/UEFI.</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v1b"><div class="step-body"><div class="step-t">Turn OFF Hyper-V / WSL / Virtual Machine Platform</div><div class="step-d">For best VirtualBox speed, these Windows features should be off. In "Turn Windows features on or off", untick <strong>Hyper-V</strong>, <strong>Virtual Machine Platform</strong>, and <strong>Windows Subsystem for Linux</strong>; also turn off <strong>Core Isolation → Memory Integrity</strong> in Windows Security. Reboot.</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v1c"><div class="step-body"><div class="step-t">Check free disk space</div><div class="step-d">Have at least <strong>60 GB free</strong> — the VM disk grows up to ~50 GB.</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v1d"><div class="step-body"><div class="step-t">Download all installers</div><div class="step-d">Grab: <strong>VirtualBox</strong> (+ Extension Pack), <strong>Ubuntu Server 22.04 LTS ISO</strong>, <strong>Sysmon</strong> (Sysinternals) + a config, and the <strong>Wazuh Windows agent MSI</strong>.</div></div></li>
+    </ul>
+    <div class="note info2"><span class="note-label">Why disable Hyper-V</span><p>VirtualBox runs fastest in native mode, which needs the Windows hypervisor off. Since this laptop has no games to protect, this is purely about performance and avoiding conflicts.</p></div>
+  </section>
+
+  <!-- PHASE 2 -->
+  <section class="phase" id="p2">
+    <div class="phase-head"><span class="phase-num">02</span><h2>Install VirtualBox</h2><span class="est">~10 min</span></div>
+    <p class="why">The free hypervisor that will host your Ubuntu VM.</p>
+    <ul class="steps">
+      <li class="step"><input type="checkbox" data-k="v2a"><div class="step-body"><div class="step-t">Install VirtualBox with defaults</div><div class="step-d">Accept the network-interface prompt (it needs it for host-only networking). Reboot if asked.</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v2b"><div class="step-body"><div class="step-t">Install the Extension Pack (optional)</div><div class="step-d">Adds USB/other conveniences. Not required for this lab, but handy.</div></div></li>
+    </ul>
+    <div class="verify"><b>Checkpoint</b>VirtualBox opens to its main Manager window.</div>
+  </section>
+
+  <!-- PHASE 3 -->
+  <section class="phase" id="p3">
+    <div class="phase-head"><span class="phase-num">03</span><h2>Create the host-only network</h2><span class="est">~10 min</span></div>
+    <p class="why">This private network lets your Windows host and the VM talk to each other — how logs reach Wazuh and how you open the dashboard. It also keeps the lab isolated.</p>
+    <ul class="steps">
+      <li class="step"><input type="checkbox" data-k="v3a"><div class="step-body"><div class="step-t">Create a Host-Only network</div><div class="step-d">VirtualBox → <strong>Tools → Network → Host-only Networks → Create</strong>. It creates a network like <code>192.168.56.0/24</code> with the host adapter at <code>192.168.56.1</code>.</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v3b"><div class="step-body"><div class="step-t">Enable its DHCP server</div><div class="step-d">In that network's settings, tick <strong>Enable DHCP Server</strong> so the VM automatically gets an IP like <code>192.168.56.101</code>.</div></div></li>
+    </ul>
+    <div class="note"><span class="note-label">The two-adapter plan</span><p>Your VM will use <strong>two</strong> network adapters: <strong>NAT</strong> (so the VM can reach the internet to download Wazuh) and <strong>Host-Only</strong> (the private link to your Windows host). You'll set both in the next phase.</p></div>
+  </section>
+
+  <!-- PHASE 4 -->
+  <section class="phase" id="p4">
+    <div class="phase-head"><span class="phase-num">04</span><h2>Create the Ubuntu VM</h2><span class="est">~15 min</span></div>
+    <p class="why">Size it for a 12 GB host: enough for Wazuh, but leaving Windows room to breathe.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Setting</th><th>Value</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>Type / Version</td><td>Linux / Ubuntu (64-bit)</td><td>—</td></tr>
+        <tr><td><strong>Memory (RAM)</strong></td><td><strong>6144–7168 MB</strong></td><td>Leaves ~5–6 GB for Windows</td></tr>
+        <tr><td>CPUs</td><td>2</td><td>—</td></tr>
+        <tr><td>Disk</td><td>50 GB (dynamic)</td><td>Grows as needed</td></tr>
+        <tr><td>Adapter 1</td><td>NAT</td><td>Internet for install</td></tr>
+        <tr><td>Adapter 2</td><td>Host-Only (from Phase 3)</td><td>Private host↔VM link</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="steps">
+      <li class="step"><input type="checkbox" data-k="v4a"><div class="step-body"><div class="step-t">New → set name, RAM, CPU, and 50 GB disk</div><div class="step-d">Use the values above. Name it something like <code>wazuh-siem</code>.</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v4b"><div class="step-body"><div class="step-t">Set both network adapters</div><div class="step-d">VM → Settings → Network: <strong>Adapter 1 = NAT</strong>, <strong>Adapter 2 = Host-only Adapter</strong> (select the network from Phase 3).</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v4c"><div class="step-body"><div class="step-t">Attach the Ubuntu ISO</div><div class="step-d">VM → Settings → Storage → click the optical drive → choose your <strong>Ubuntu Server 22.04 ISO</strong>.</div></div></li>
+    </ul>
+  </section>
+
+  <!-- PHASE 5 -->
+  <section class="phase" id="p5">
+    <div class="phase-head"><span class="phase-num">05</span><h2>Install Ubuntu</h2><span class="est">~20 min</span></div>
+    <p class="why">A minimal server install is all Wazuh needs.</p>
+    <ul class="steps">
+      <li class="step"><input type="checkbox" data-k="v5a"><div class="step-body"><div class="step-t">Start the VM and run the installer</div><div class="step-d">Accept defaults for language/keyboard. When asked, choose the normal (not minimized) install; enable <strong>OpenSSH server</strong> so you can manage it easily.</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v5b"><div class="step-body"><div class="step-t">Create your user and finish</div><div class="step-d">Remember the username/password. Let it install and reboot. Remove the ISO if it doesn't boot to Ubuntu (Settings → Storage → remove disk).</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v5c"><div class="step-body"><div class="step-t">Log in and note the host-only IP</div><div class="step-d">Run <code>ip a</code> and find the address on the second adapter (e.g. <code>192.168.56.101</code>). <strong>Write this IP down</strong> — it's your Wazuh address.</div>
+        <div class="code"><div class="code-top"><span>in the VM</span><span class="lang">bash</span></div><pre><code>ip a | grep 192.168.56</code></pre></div>
+      </div></li>
+    </ul>
+    <div class="verify"><b>Checkpoint</b>Ubuntu boots, and you can see its <code>192.168.56.x</code> host-only IP.</div>
+  </section>
+
+  <!-- PHASE 6 -->
+  <section class="phase" id="p6">
+    <div class="phase-head"><span class="phase-num">06</span><h2>Prep &amp; tune the VM</h2><span class="est">~15 min</span></div>
+    <p class="why">Update, sync the clock, and cap Wazuh's memory so it fits in a 6–7 GB VM.</p>
+    <ul class="steps">
+      <li class="step"><input type="checkbox" data-k="v6a"><div class="step-body"><div class="step-t">Update Ubuntu</div>
+        <div class="code"><div class="code-top"><span>in the VM</span><span class="lang">bash</span></div><pre><code>sudo apt update &amp;&amp; sudo apt upgrade -y</code></pre></div>
+      </div></li>
+      <li class="step"><input type="checkbox" data-k="v6b"><div class="step-body"><div class="step-t">Set timezone &amp; confirm time sync</div><div class="step-d">Host and VM clocks must agree, or your incident timeline won't line up.</div>
+        <div class="code"><div class="code-top"><span>in the VM</span><span class="lang">bash</span></div><pre><code>sudo timedatectl set-timezone Asia/Karachi
+timedatectl   <span class="c-com"># confirm "System clock synchronized: yes"</span></code></pre></div>
+      </div></li>
+      <li class="step"><input type="checkbox" data-k="v6c"><div class="step-body"><div class="step-t">Allow host access through the VM firewall (if enabled)</div><div class="step-d">If <code>ufw</code> is active, allow the Wazuh ports from your host-only network:</div>
+        <div class="code"><div class="code-top"><span>in the VM</span><span class="lang">bash</span></div><pre><code>sudo ufw allow from 192.168.56.0/24 to any port 443
+sudo ufw allow from 192.168.56.0/24 to any port 1514
+sudo ufw allow from 192.168.56.0/24 to any port 1515</code></pre></div>
+      </div></li>
+    </ul>
+  </section>
+
+  <!-- PHASE 7 -->
+  <section class="phase" id="p7">
+    <div class="phase-head"><span class="phase-num">07</span><h2>Install Wazuh (all-in-one)</h2><span class="est">~25 min</span></div>
+    <p class="why">One script installs the manager, indexer, and dashboard inside the VM.</p>
+    <ul class="steps">
+      <li class="step"><input type="checkbox" data-k="v7a"><div class="step-body"><div class="step-t">Run the Wazuh installer</div><div class="step-d">Use the current 4.x installer (check packages.wazuh.com for the latest version path):</div>
+        <div class="code"><div class="code-top"><span>in the VM</span><span class="lang">bash</span></div><pre><code>curl -sO https://packages.wazuh.com/4.9/wazuh-install.sh
+sudo bash ./wazuh-install.sh -a</code></pre></div>
+      </div></li>
+      <li class="step"><input type="checkbox" data-k="v7b"><div class="step-body"><div class="step-t">Cap the indexer memory (fits the small VM)</div><div class="step-d">After install, set the indexer Java heap to 1 GB in <code>/etc/wazuh-indexer/jvm.options</code> (<code>-Xms1g</code> / <code>-Xmx1g</code>), then <code>sudo systemctl restart wazuh-indexer</code>. This keeps Wazuh comfortable in 6–7 GB.</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v7c"><div class="step-body"><div class="step-t">Save the admin password</div><div class="step-d">The installer prints the <code>admin</code> password at the end. If you miss it, extract it from the generated <code>wazuh-install-files.tar</code> (see installer output).</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v7d"><div class="step-body"><div class="step-t">Open the dashboard from your Windows browser</div><div class="step-d">Browse to <code>https://192.168.56.101</code> (your VM's host-only IP). Accept the self-signed cert, log in as <code>admin</code>, and <strong>change the default password</strong>.</div></div></li>
+    </ul>
+    <div class="verify"><b>Checkpoint</b>The Wazuh dashboard loads in your Windows browser at the VM's host-only IP, and you're logged in.</div>
+  </section>
+
+  <!-- PHASE 8 -->
+  <section class="phase" id="p8">
+    <div class="phase-head"><span class="phase-num">08</span><h2>Make the host safe to test on</h2><span class="est">~20 min</span></div>
+    <p class="why">Your Windows host is the endpoint you'll later attack — build the safety net now, while it's clean.</p>
+    <ul class="steps">
+      <li class="step"><input type="checkbox" data-k="v8a"><div class="step-body"><div class="step-t">Create a Windows System Restore point</div><div class="step-d">Search "Create a restore point" → Configure → protection on → Create. Name it <code>SOC-CLEAN-BASELINE</code>. This is a Recovery option for the IR lifecycle.</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v8b"><div class="step-body"><div class="step-t">Take a VirtualBox snapshot of the clean VM</div><div class="step-d">With Wazuh installed and working, VM → <strong>Snapshots → Take</strong>, name it <code>clean-wazuh</code>. VirtualBox snapshots are instant rollback — a big advantage of the local path.</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v8c"><div class="step-body"><div class="step-t">Sign the Rules of Engagement</div><div class="step-d">Sign before generating any attack telemetry; keep a scan as evidence.</div></div></li>
+    </ul>
+    <div class="note"><span class="note-label">The rule you never break</span><p>All data stays <strong>synthetic or lab-generated</strong>. No real Bahria network, student, or staff data. Label the "Bahria E-8" story as <em>simulated</em> throughout the report.</p></div>
+  </section>
+
+  <!-- PHASE 9 -->
+  <section class="phase" id="p9">
+    <div class="phase-head"><span class="phase-num">09</span><h2>Connect your PC as the endpoint</h2><span class="est">~25 min</span></div>
+    <p class="why">Instrument Windows and point its agent at the VM's host-only IP.</p>
+    <ul class="steps">
+      <li class="step"><input type="checkbox" data-k="v9a"><div class="step-body"><div class="step-t">Install Sysmon with a good config</div><div class="step-d">Download a community config (SwiftOnSecurity's <code>sysmonconfig.xml</code>). From an admin prompt in the Sysmon folder:</div>
+        <div class="code"><div class="code-top"><span>PowerShell (Admin)</span><span class="lang">cmd</span></div><pre><code>.\sysmon64.exe -accepteula -i sysmonconfig.xml</code></pre></div>
+      </div></li>
+      <li class="step"><input type="checkbox" data-k="v9b"><div class="step-body"><div class="step-t">Install the Wazuh agent pointing at the VM IP</div><div class="step-d">Run the Windows agent MSI with the manager set to your VM's host-only IP, then start the service:</div>
+        <div class="code"><div class="code-top"><span>PowerShell (Admin)</span><span class="lang">cmd</span></div><pre><code>msiexec /i wazuh-agent.msi /q WAZUH_MANAGER=<span class="c-str">"192.168.56.101"</span>
+NET START WazuhSvc</code></pre></div>
+      </div></li>
+      <li class="step"><input type="checkbox" data-k="v9c"><div class="step-body"><div class="step-t">Forward the Sysmon channel</div><div class="step-d">In the agent's <code>ossec.conf</code>, add the Sysmon localfile block, then restart the agent service.</div>
+        <div class="code"><div class="code-top"><span>ossec.conf (agent)</span><span class="lang">xml</span></div><pre><code>&lt;localfile&gt;
+  &lt;location&gt;<span class="c-str">Microsoft-Windows-Sysmon/Operational</span>&lt;/location&gt;
+  &lt;log_format&gt;<span class="c-str">eventchannel</span>&lt;/log_format&gt;
+&lt;/localfile&gt;</code></pre></div>
+      </div></li>
+      <li class="step"><input type="checkbox" data-k="v9d"><div class="step-body"><div class="step-t">Confirm the agent is "Active"</div><div class="step-d">In Wazuh → Agents, your PC should show <strong>Active</strong> and events should flow in. If not, check the VM is running, the host-only IP is right, and ports 1514/1515 are allowed (Phase 6).</div></div></li>
+    </ul>
+    <div class="verify"><b>Checkpoint</b>Your PC shows as an Active agent, with Windows/Sysmon events arriving. <strong>This is essentially Deliverable&nbsp;1.</strong></div>
+  </section>
+
+  <!-- PHASE 10 -->
+  <section class="phase" id="p10">
+    <div class="phase-head"><span class="phase-num">10</span><h2>Organise the workspace</h2><span class="est">~10 min</span></div>
+    <p class="why">A tidy structure now, and your first evidence — which is 20% of the grade.</p>
+    <ul class="steps">
+      <li class="step"><input type="checkbox" data-k="v10a"><div class="step-body"><div class="step-t">Create the folder structure</div>
+        <div class="code"><div class="code-top"><span>E:\Projects\CYBERSECURITY PROJECT\</span><span class="lang">tree</span></div><pre><code class="folder"><span class="fdir">evidence/</span>   <span class="fnote"># dated screenshots &amp; log samples</span>
+<span class="fdir">rules/</span>      <span class="fnote"># Sigma .yml + Wazuh local_rules.xml</span>
+<span class="fdir">scripts/</span>    <span class="fnote"># the Python log generator</span>
+<span class="fdir">logs/</span>       <span class="fnote"># synthetic portal log samples</span>
+<span class="fdir">docs/</span>       <span class="fnote"># report, IR timeline, signed RoE</span>
+<span class="fdir">navigator/</span>  <span class="fnote"># exported ATT&amp;CK coverage layer</span></code></pre></div>
+      </div></li>
+      <li class="step"><input type="checkbox" data-k="v10b"><div class="step-body"><div class="step-t">Capture first evidence screenshots</div><div class="step-d">The dashboard, the Active agent, and events arriving — dated in <code>evidence/</code>. Your D1 proof.</div></div></li>
+      <li class="step"><input type="checkbox" data-k="v10c"><div class="step-body"><div class="step-t">Note baseline resource usage</div><div class="step-d">With the VM running, open Task Manager and record RAM usage so you know your headroom for the demo.</div></div></li>
+    </ul>
+  </section>
+
+  <!-- FINAL -->
+  <section class="phase final" id="done">
+    <div class="phase-head"><span class="phase-num">✓</span><h2>Groundwork complete — ready for Week 9</h2></div>
+    <p style="max-width:none;">Every box ticked means your SIEM is live in an isolated VM, your Windows host is a connected, instrumented endpoint, events are flowing, and you have a clean snapshot to roll back to. You've essentially delivered <strong>D1 (SIEM Foundation)</strong>. From here it's the build: the Python log generator, detection rules, the dashboard, and the incident. None of that changes with the local path — only this hosting step did.</p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+      <button class="btn-reset" id="resetBtn" type="button">Reset all checkboxes</button>
+      <span style="font-family:var(--mono); font-size:11.5px; color:var(--ink-3);">Progress is saved in this browser only.</span>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <hr class="soft">
+  <p class="fnote">VirtualBox Lab Runbook · Phase 0 groundwork for ITC411 Project 4 (local VM edition).</p>
+  <p>Tailored to a Windows 11 laptop with 12 GB RAM running Wazuh in a VirtualBox Ubuntu VM, with the host as the monitored endpoint. Menu layouts, command paths, and version numbers change — verify against the official VirtualBox, Ubuntu, and Wazuh documentation. All lab data is synthetic; the Bahria E-8 scenario is simulated.</p>
+</footer>
+
+<script>
+  (function () {
+    var KEY = "soc-vbox-runbook-v1";
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('.step input[type=checkbox]'));
+    var fill = document.getElementById('progFill');
+    var txt = document.getElementById('progTxt');
+    function load() { try { var raw = localStorage.getItem(KEY); return raw ? (JSON.parse(raw) || {}) : {}; } catch (e) { return {}; } }
+    function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+    function update() {
+      var done = boxes.filter(function (b) { return b.checked; }).length;
+      txt.textContent = done + ' / ' + boxes.length;
+      fill.style.width = boxes.length ? (done / boxes.length * 100) + '%' : '0%';
+    }
+    var state = load();
+    boxes.forEach(function (b) {
+      var k = b.getAttribute('data-k');
+      if (state[k]) b.checked = true;
+      b.addEventListener('change', function () { state[k] = b.checked; save(state); update(); });
+    });
+    update();
+    var reset = document.getElementById('resetBtn');
+    if (reset) reset.addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); state = {}; save(state); update(); });
+  })();
+</script>

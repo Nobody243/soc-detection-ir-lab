@@ -1,0 +1,12 @@
+# installers and other large downloads
+downloads/
+
+# never commit credentials or raw password output
+*.secret
+wazuh-install.out
+wazuh-install-files.tar
+
+# local noise
+__pycache__/
+*.pyc
+Thumbs.db
