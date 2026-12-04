@@ -1,0 +1,22 @@
+title: New Local User Account Created
+id: 6f1d3a52-7c1e-4b8e-9a41-2b0c5d7e1102
+status: experimental
+description: Detects creation of a local user account (Security Event ID 4720). Lab rule for ITC411 Project 4 (simulated Bahria E-8 case study).
+author: ITC411 Project 4 team
+date: 2026-12-04
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4720
+  condition: selection
+falsepositives:
+  - Administrators legitimately creating accounts
+level: medium
+# Wazuh translation: rule 100111 in rules/local_rules.xml (child of built-in rule 60109)

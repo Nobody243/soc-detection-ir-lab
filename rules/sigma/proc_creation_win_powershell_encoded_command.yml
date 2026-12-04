@@ -1,0 +1,26 @@
+title: PowerShell Launched With Encoded Command
+id: 6f1d3a52-7c1e-4b8e-9a41-2b0c5d7e1101
+status: experimental
+description: Detects powershell.exe or pwsh.exe started with an -EncodedCommand style argument followed by a Base64 blob. Lab rule for ITC411 Project 4 (simulated Bahria E-8 case study).
+author: ITC411 Project 4 team
+date: 2026-12-04
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_cli:
+    CommandLine|re: '(?i)\s[-/]e(c|n[a-z]*)?\s+[''"]?[A-Za-z0-9+/=]{20,}'
+  condition: selection_img and selection_cli
+falsepositives:
+  - Management and deployment tools that pass scripts as Base64 (for example SCCM, Intune, some installers)
+level: high
+# Wazuh translation: rule 100110 in rules/local_rules.xml (Sysmon Event ID 1)

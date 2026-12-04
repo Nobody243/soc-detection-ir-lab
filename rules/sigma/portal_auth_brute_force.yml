@@ -1,0 +1,30 @@
+title: Bahria Portal Brute Force (Simulated)
+id: 6f1d3a52-7c1e-4b8e-9a41-2b0c5d7e1104
+status: experimental
+description: Detects 10 or more failed portal logins from one source address within 60 seconds. Runs on SYNTHETIC logs produced by scripts/bahria_portal_loggen.py for ITC411 Project 4.
+author: ITC411 Project 4 team
+date: 2026-12-04
+references:
+  - https://attack.mitre.org/techniques/T1110/
+tags:
+  - attack.credential-access
+  - attack.t1110
+logsource:
+  product: bahria-cms
+  service: auth
+detection:
+  selection:
+    src: 'bahria-cms'
+    event: 'login_failed'
+  condition: selection
+correlation:
+  type: event_count
+  group-by:
+    - src_ip
+  timespan: 60s
+  condition:
+    gte: 10
+falsepositives:
+  - A shared address (NAT, lab network) where many users mistype passwords at the same time
+level: high
+# Wazuh translation: rules 100102 (single failure) and 100103 (frequency 10 in 60s, same src_ip)
